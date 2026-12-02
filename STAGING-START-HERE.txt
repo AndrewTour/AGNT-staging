@@ -1,14 +1,16 @@
-AGNT v2.2.0 — Campaigns (STAGING)
+AGNT v2.5.0 — Campaigns (STAGING)
 
 Upload every file in this ZIP to your staging repository in one batch. Preserve
 icons/ and android/. Do not mix app.js with v1.48.3 or earlier releases.
 
 Wait for GitHub Pages deployment; close all staging Safari/PWA windows and reopen.
-Profile should show AGNT v2.2.0 · Staging. The new workspace is Campaigns.
+Profile should show AGNT v2.5.0 · Staging. The new workspace is Campaigns.
 No Firebase/rules/index changes are required for this refinement if v2.0 sharing
 rules were already published. Do not clear app data or reinstall AGNT.
 
 This retains the original staging package's daily-accountability-be0ac Firebase
 connection. Use a test account/team: changes affect that account's real records.
 
-Read RELEASE-v2.2.0-CAMPAIGNS.txt for the change list and validation limits.
+Read RELEASE-v2.5.0-CAMPAIGNS.txt for the change list and validation limits.
+
+Update all team devices before enabling the v2.5.0 forwarding bridge. Pause previous intake jobs first.

@@ -1,0 +1,4 @@
+Imports to review | v2.4.0
+Deploy this PWA to all agents before enabling the v2.4.0 forwarding bridge. Pause any older ingestion jobs during rollout.
+New imported properties wait for completion in Campaigns. Complete the standard editor to activate them. Confirm new buyer links in People. A matching saved contact can be linked explicitly. Skipped identities remain suppressed on cumulative reports.
+Changes: operating-system.js, operating-system-data.js, app.js, runtime.js, index.html, service-worker.js, operating-system-checks.mjs, staging instructions and this release note. No new Firebase client rules or indexes.

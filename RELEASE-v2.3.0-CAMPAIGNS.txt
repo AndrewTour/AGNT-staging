@@ -1,0 +1,4 @@
+Open-home email intake | v2.3.0
+Campaigns > People: expand an imported buyer's open-home visits to see dated attendance and source notes. Add to Buyer Prospecting opens AGNT's buyer editor. Saving links the contact to the campaign. Existing personal contact history and campaign follow-ups retain their v2.2.0 behaviour.
+Deploy the separate Outlook intake worker to enable automatic imports. This staging app still uses daily-accountability-be0ac. Team listing rules from v2.0 are required. The backend review ledger is server-only. No new client rules.
+Changed app.js, operating-system.js, index.html, runtime.js, service-worker.js, operating-system-checks.mjs, STAGING-START-HERE.txt and this file.

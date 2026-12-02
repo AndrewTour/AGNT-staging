@@ -1,0 +1,4 @@
+Campaigns 2.5.0 | Staging
+Open-home visitors attach to their campaign. Unfinished properties remain in Imports to review. For an unlinked vendor choose a saved contact in the campaign editor and confirm the link. Choosing the vendor preserves the imported property address.
+Buyer Prospecting stays optional. Property activity shows visits, contract taken, offer and interest on a saved buyer/contact profile when explicitly linked or uniquely matched by name and phone/email within your current workspace. Edit these facts in the campaign buyer record. Docs sent remains a distinct source flag.
+Changes include operating-system.js, operating-system-data.js, app.js, release markers, checks and staging notes. No new Firebase rules. Install both v2.5.0 packages and verify a forwarded report in staging.
