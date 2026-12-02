@@ -9,12 +9,14 @@
 <meta name="apple-mobile-web-app-title" content="AGNT">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=1.48.3-staging-sales-1">
-<link rel="stylesheet" href="cleanup.css?v=1.48.3-staging-sales-1">
-<link rel="stylesheet" href="visual-system.css?v=1.48.3-staging-sales-1">
-<title>AGNT</title>
+<link rel="stylesheet" href="styles.css?v=2.0.0-os-staging">
+<link rel="stylesheet" href="cleanup.css?v=2.0.0-os-staging">
+<link rel="stylesheet" href="visual-system.css?v=2.0.0-os-staging">
+<link rel="stylesheet" href="operating-system.css?v=2.0.0-os-staging">
+<title>AGNT OS — Staging</title>
 </head>
 <body>
+<div id="statusBarSurface" aria-hidden="true"></div>
 <div id="bootGate" class="boot-gate" aria-live="polite"><div class="boot-mark">AGNT<span aria-hidden="true">.</span></div><small>Loading your day…</small></div>
 <div id="authGate" class="auth-gate hidden">
   <form id="authForm" class="auth-card glass" onsubmit="return false;">
@@ -24,9 +26,18 @@
     <input id="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
     <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" minlength="6" required>
     <button class="primary" type="submit">Sign in</button>
+    <button id="forgotPassword" class="text-btn" type="button">Forgot password?</button>
     <button id="createAccount" class="secondary" type="button">Create account</button>
     <button id="localMode" class="text-btn" type="button">Continue on this device only</button>
     <small id="authMessage"></small>
+  </form>
+  <form id="authResetForm" class="auth-card glass hidden" aria-labelledby="authResetTitle">
+    <h1 id="authResetTitle">Reset your password</h1>
+    <p>Enter the email you use to sign in to AGNT.</p>
+    <input id="authResetEmail" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Email" aria-label="Email" required>
+    <button id="authResetSubmit" class="primary" type="submit">Send reset link</button>
+    <button id="authResetBack" class="text-btn" type="button">Back to sign in</button>
+    <small id="authResetMessage" role="status" aria-live="polite" aria-atomic="true"></small>
   </form>
 </div>
 
@@ -283,7 +294,7 @@
   </section>
 </div>
 
-<div id="dayReviewOverlay" class="day-review-overlay hidden" aria-hidden="true">
+<div id="dayReviewOverlay" data-motion-sheet class="day-review-overlay hidden" aria-hidden="true">
   <section class="day-review-card" role="dialog" aria-modal="true" aria-labelledby="dayReviewTitle">
     <div class="day-review-head"><span>REVIEW DAY AND SEND STATS</span><strong id="dayReviewScore">0%</strong></div>
     <h2 id="dayReviewTitle">Day reviewed. Tomorrow is clearer.</h2>
@@ -330,7 +341,17 @@
   </header>
 
   <main>
-    <nav id="workspaceToolbar" class="workspace-toolbar" aria-label="Today views"></nav>
+    <div class="workspace-toolbar-row">
+      <nav id="workspaceToolbar" class="workspace-toolbar" aria-label="Today views"></nav>
+      <div class="leaderboard-period-bar">
+        <div class="leaderboard-mode-tabs" role="tablist" aria-label="Leaderboard period">
+          <span id="leaderboardPeriodIndicator" aria-hidden="true"></span>
+          <button id="leaderboardDayTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="leaderboardList" data-leaderboard-mode="day">Daily</button>
+          <button id="leaderboardWeekTab" type="button" role="tab" aria-selected="false" aria-controls="leaderboardList" data-leaderboard-mode="week">Weekly</button>
+        </div>
+        <div id="leaderboardStatus" class="leaderboard-live">LIVE</div>
+      </div>
+    </div>
     <section id="todayView" class="view active dashboard">
       <section class="score-week glass">
         <div class="score-overview">
@@ -367,19 +388,19 @@
 
       <section class="metrics glass">
         <article class="metric" data-metric="calls">
-          <div class="metric-copy"><span>CALLS</span><small id="callsTargetText">50 remaining</small><em id="callsPace">Start at 9:00am</em><strong><i id="callsValue">0</i><small id="callsTargetLabel">/50</small></strong></div>
+          <div class="metric-copy"><span>CALLS</span><small id="callsTargetText">50 Remaining</small><em id="callsPace">Start at 9:00am</em><strong><i id="callsValue">0</i><small id="callsTargetLabel">/50</small></strong></div>
           <div class="actions"><button data-action="minus" data-metric="calls">−</button><div id="callsPercent" class="metric-percent">0%</div><button data-action="plus" data-metric="calls">+</button></div>
         </article>
         <article class="metric" data-metric="connects">
-          <div class="metric-copy"><span>CONNECTS</span><small id="connectsTargetText">25 remaining</small><em id="connectsPace">Start at 9:00am</em><strong><i id="connectsValue">0</i><small id="connectsTargetLabel">/25</small></strong></div>
+          <div class="metric-copy"><span>CONNECTS</span><small id="connectsTargetText">25 Remaining</small><em id="connectsPace">Start at 9:00am</em><strong><i id="connectsValue">0</i><small id="connectsTargetLabel">/25</small></strong></div>
           <div class="actions"><button data-action="minus" data-metric="connects">−</button><div id="connectsPercent" class="metric-percent">0%</div><button data-action="plus" data-metric="connects">+</button></div>
         </article>
         <article class="metric" data-metric="data">
-          <div class="metric-copy"><span>DATA</span><small id="dataTargetText">10 remaining</small><em id="dataPace">Start at 9:00am</em><strong><i id="dataValue">0</i><small id="dataTargetLabel">/10</small></strong></div>
+          <div class="metric-copy"><span>DATA</span><small id="dataTargetText">10 Remaining</small><em id="dataPace">Start at 9:00am</em><strong><i id="dataValue">0</i><small id="dataTargetLabel">/10</small></strong></div>
           <div class="actions"><button data-action="minus" data-metric="data">−</button><div id="dataPercent" class="metric-percent">0%</div><button data-action="plus" data-metric="data">+</button></div>
         </article>
         <article id="knockingMetricCard" class="metric knock" role="button" tabindex="0" aria-label="Open knocking progress and session history">
-          <div class="metric-copy"><span>KNOCKING</span><small id="knockTargetText">60 min remaining today</small><em id="knockRemaining">Start at 9:00am</em><strong id="knockValue">00:00</strong></div>
+          <div class="metric-copy"><span>KNOCKING</span><small id="knockTargetText">60 Min Remaining Today</small><em id="knockRemaining">Start at 9:00am</em><strong id="knockValue">00:00</strong></div>
           <div class="actions knock-actions"><div id="knockPercent" class="metric-percent metric-ring" role="img" aria-label="Knocking: 0% complete, expected pace 0%, target 60 minutes">0%</div><button id="timerButton" class="timer" type="button" aria-label="Start knocking timer"><svg class="timer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5 17 12l-8.5 5.5Z"/></svg></button><button id="resetKnock" class="reset" aria-label="Reset today’s knocking">↶</button></div>
         </article>
       </section>
@@ -436,7 +457,9 @@
           </div>
         </section>
         <div class="schedule-plan-heading"><div><h3>Day plan</h3><p id="schedulePlanSummary"></p></div><button id="openTaskComposer" class="schedule-add-task" type="button"><span aria-hidden="true">+</span> Add task</button></div>
-        <section id="teamDayPlanWork" hidden></section>
+        <section id="associateAlerts" class="associate-schedule" aria-label="Associate completion updates" aria-live="polite" hidden></section>
+        <section id="osSchedule" aria-label="Your listing actions" hidden></section>
+        <section id="associateSchedule" class="associate-schedule" aria-label="Associate daily tasks" hidden></section>
         <section id="dailyTimeline" class="daily-timeline glass" aria-label="Day plan" aria-live="polite"></section>
         <button id="openDayReview" class="open-day-review hidden" type="button"><span>DAY IN REVIEW</span><strong>Review Day and Send Stats</strong><b aria-hidden="true">›</b></button>
       </div>
@@ -594,13 +617,12 @@
           <label><input type="radio" name="appointmentType" value="MAP"><span>MAP</span></label>
           <label><input type="radio" name="appointmentType" value="LAP"><span>LAP</span></label>
           <label><input type="radio" name="appointmentType" value="OFI"><span>OFI</span></label>
-          <label id="opsVendorMeetingType" hidden><input type="radio" name="appointmentType" value="VM"><span>Meeting</span></label>
         </fieldset>
         <div id="ofiOptions" class="ofi-options hidden">
           <div class="ofi-duration-summary"><span>OPEN FOR INSPECTION</span><strong id="ofiDurationText">30 minute booking</strong><small id="ofiSchedulePreview">Select a time to preview the booking.</small></div>
           <label class="auction-toggle"><input id="appointmentAuction" type="checkbox"><span><b>Auction</b><small>OFI changes to 15 minutes and the auction starts immediately after.</small></span><i aria-hidden="true"></i></label>
         </div>
-        <section id="opsBookingFields" hidden></section>
+        <p id="siriBookingHint" role="status" hidden></p>
         <div id="appointmentFormError" class="form-error hidden" role="alert"></div>
         <button id="appointmentSubmitButton" class="primary" type="submit">Book appointment</button>
       </form>
@@ -621,13 +643,6 @@
 
     <section id="insightsView" class="view leaderboard-only-view">
       <div id="leaderboardInsights" class="insights-page active">
-        <div class="leaderboard-period-bar">
-          <div class="leaderboard-mode-tabs" role="tablist" aria-label="Leaderboard period">
-            <button id="leaderboardDayTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="leaderboardList" data-leaderboard-mode="day">Daily</button>
-            <button id="leaderboardWeekTab" type="button" role="tab" aria-selected="false" aria-controls="leaderboardList" data-leaderboard-mode="week">Weekly</button>
-          </div>
-          <div id="leaderboardStatus" class="leaderboard-live">LIVE</div>
-        </div>
         <section class="leaderboard-dashboard glass" aria-label="Your progress for the selected period">
           <div class="leaderboard-period-summary">
             <div class="leaderboard-ring" id="leaderboardRing" role="img" style="--score:0"><strong id="leaderboardTopScore">0%</strong><span id="leaderboardRingLabel">Day</span></div>
@@ -652,7 +667,6 @@
             </div>
           </div>
           <div id="leaderboardList" class="leaderboard-list leaderboard-unified-list" aria-live="polite"><div class="empty">Waiting for team data…</div></div>
-          <p id="leaderboardNote" class="leaderboard-note">Ranked by overall completion. Tap an agent for their appointment summary.</p>
         </section>
       </div>
     </section>
@@ -782,7 +796,7 @@
 
         <section id="prospectorMarketPanel" class="prospector-market-panel hidden" aria-live="polite">
           <div id="myMarketHub" class="my-market-hub">
-            <section id="myMarketSignal" class="my-market-signal" aria-label="Market snapshot"><div class="my-market-signal-head"><div><span class="eyebrow">IMPORTED REPORTS</span><h3 class="market-overview-title">Your market at a glance</h3><p id="myMarketCounts" class="my-market-counts"></p></div><button class="marketpulse-orb my-market-pulse" type="button" data-my-market-open="marketpulse" aria-label="MarketPulse — view today’s activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 9 10l4 5 7-9"/><path d="M15 6h5v5"/></svg></button></div><div id="myMarketAnalytics"></div></section>
+            <section id="myMarketSignal" class="my-market-signal" aria-label="Market snapshot"><div class="my-market-signal-head"><div><span class="eyebrow">IMPORTED REPORTS</span><h3 class="market-overview-title">Your market at a glance</h3><p id="myMarketCounts" class="my-market-counts"></p></div><button class="marketpulse-orb my-market-pulse" type="button" data-my-market-open="marketpulse" aria-label="MarketPulse — view today’s activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 9 10l4 5 7-9"/><path d="M15 6h5v5"/></svg></button></div><p id="myMarketLifetimeTotals" class="my-market-muted"></p><div id="myMarketAnalytics"></div></section>
             <div class="my-market-controls"><details class="my-market-refine"><summary><span>Filters</span><small id="myMarketRefineSummary">All suburbs · All categories</small></summary><div class="my-market-selects"><label><span class="my-market-field-title">Suburb</span><select id="myMarketSuburb"><option value="">All suburbs</option></select></label><label><span class="my-market-field-title">Category</span><select id="myMarketCategory"><option value="">All categories</option><option value="House">House</option><option value="Strata">Strata</option><option value="Unknown">Not recorded</option></select></label></div></details><label><span class="my-market-field-title">Show</span><select id="myMarketStatus"><option value="current">Current listings</option><option value="aged60">60+ days</option><option value="aged90">90+ days</option><option value="aged120">120+ days</option><option value="withdrawn">Withdrawn · last 6 months</option><option value="sold">Sold · last 6 months</option><option value="price">Price changes</option><option value="auction">Auction results</option></select></label></div>
             <div class="market-list-heading"><h3>Properties</h3><span id="myMarketListCount"></span></div>
             <div id="myMarketProperties" class="my-market-properties"></div>
@@ -794,7 +808,7 @@
           <div id="hotSpottingPanel" class="hotspotting-panel">
             <button id="backFromMarketPulse" class="market-pulse-back text-btn" type="button">‹ Back to Hotspotting</button>
             <section class="market-pulse-results glass">
-              <div class="prospecting-section-head hotspotting-list-head"><div><span>MARKET UPDATES</span><small id="marketPulseMatchSummary">Paste an email to find matching contacts.</small></div><button id="clearMarketPulseEvents" class="text-btn" type="button">Clear all</button></div>
+              <div class="prospecting-section-head hotspotting-list-head"><div><span>MARKET UPDATES</span><small id="marketPulseMatchSummary">Paste an email to find matching contacts.</small></div><button id="clearMarketPulseEvents" class="text-btn" type="button">Clear queue</button></div>
               <div id="marketPulseList" class="market-pulse-list"></div>
             </section>
             <section class="market-pulse-import glass">
@@ -832,13 +846,14 @@
             <section class="campaign-hero glass">
               <div><span>BROADCAST</span><h3>Choose a broadcast</h3><p>Select the campaign you want to build, then review the audience and message before sending.</p></div>
             </section>
-            <section class="broadcast-type-list" aria-label="Broadcast types">
+            <section class="broadcast-type-list" aria-label="Broadcast types"><button class="broadcast-type-card glass" type="button" data-weekly-buyers><span class="broadcast-type-icon">BUY</span><span><strong>Weekly Buyer Update</strong><small>Saturday to Friday · tailored to each buyer</small></span><b>›</b></button>
               <button class="broadcast-type-card glass" type="button" data-broadcast-type="end-of-month"><span class="broadcast-type-icon" aria-hidden="true">EOM</span><span><strong>End of month</strong><small>Share a local market update with your database.</small></span><b aria-hidden="true">›</b></button>
               <button class="broadcast-type-card glass" type="button" data-broadcast-type="just-listed"><span class="broadcast-type-icon" aria-hidden="true">JL</span><span><strong>Just listed</strong><small>Let nearby contacts know about a new listing.</small></span><b aria-hidden="true">›</b></button>
               <button class="broadcast-type-card glass" type="button" data-broadcast-type="just-sold"><span class="broadcast-type-icon" aria-hidden="true">JS</span><span><strong>Just sold</strong><small>Share a recent result and start property conversations.</small></span><b aria-hidden="true">›</b></button>
               <button class="broadcast-type-card glass" type="button" data-broadcast-type="coming-soon"><span class="broadcast-type-icon" aria-hidden="true">CS</span><span><strong>Coming soon</strong><small>Give selected contacts an early property heads-up.</small></span><b aria-hidden="true">›</b></button>
               <button class="broadcast-type-card glass" type="button" data-broadcast-type="auction-reminder"><span class="broadcast-type-icon" aria-hidden="true">AR</span><span><strong>Auction reminder</strong><small>Remind interested contacts about an upcoming auction.</small></span><b aria-hidden="true">›</b></button>
             </section>
+            <section id="broadcastTagCategories" class="broadcast-type-list" aria-label="Contact tag audiences"></section>
           </div>
 
           <div id="broadcastBuilderFlow" class="hidden broadcast-step-flow">
@@ -855,7 +870,8 @@
               </header>
               <div class="broadcast-step-surface">
                 <div class="broadcast-step-section-head"><div><span>1 · AUDIENCE</span><h4>Who should receive this?</h4></div><small id="campaignAudienceMeta">Select an audience</small></div>
-                <div id="campaignLargeAudience" class="broadcast-audience-mode hidden">
+                <div id="campaignTagAudience" class="broadcast-audience-mode hidden"><div class="broadcast-audience-intro"><strong>Tagged contacts</strong><small>Select who should receive this message.</small></div><div id="campaignTagRecipients" class="broadcast-recipient-list"></div></div>
+                <div id="campaignWeeklyAudience" class="broadcast-audience-mode hidden"><p id="weeklyBuyerMeta"></p><div id="weeklyBuyerRecipients" class="broadcast-recipient-list"></div></div><div id="campaignLargeAudience" class="broadcast-audience-mode hidden">
                   <div class="broadcast-audience-intro"><strong>Suburb-wide audience</strong><small>End-of-month updates include all eligible contacts in the selected suburb.</small></div>
                   <label class="broadcast-select-field">SUBURB<select id="campaignSuburbSelect"></select></label>
                 </div>
@@ -904,11 +920,17 @@
                 <button id="broadcastReviewLive" class="active" type="button">Campaign</button>
                 <button id="broadcastReviewTest" type="button">Test environment</button>
               </div>
+              <details id="androidBulkSmsSetup" class="bulk-sms-json hidden">
+                <summary>Android SMS setup</summary>
+                <p>Install Tasker and import the AGNT profile once. Allow SMS access and choose your default SMS SIM before testing.</p>
+                <p><a href="android/setup.html" target="_blank" rel="noopener">Setup instructions</a> · <a href="android/AGNT-Bulk-SMS.prf.xml" download>Download AGNT profile</a></p>
+                <p>First run: use Test environment with your own number. Tasker asks you to confirm before sending. SMS uses your mobile plan; long messages may use several SMS parts.</p>
+              </details>
               <div id="broadcastLiveReview" class="broadcast-step-surface">
                 <div id="campaignReadiness" class="broadcast-readiness" aria-live="polite"></div><div id="campaignWarnings" class="campaign-warnings"></div>
                 <div id="campaignPreview" class="campaign-preview"><div class="empty">Choose an audience and write a message to preview recipients.</div></div>
                 <button id="launchCampaignShortcut" class="primary campaign-launch" type="button">Open AGNT Bulk SMS</button>
-                <p class="campaign-disclaimer">AGNT prepares the personalised payload. iOS Shortcuts performs the sending. Review the recipient count and samples before continuing.</p>
+                <p id="campaignRunnerDisclaimer" class="campaign-disclaimer">AGNT prepares the personalised payload. iOS Shortcuts performs the sending. Review the recipient count and samples before continuing.</p>
               </div>
               <div id="broadcastTestReview" class="broadcast-step-surface bulk-sms-test-lab hidden">
                 <div class="broadcast-step-section-head"><div><span>TEST ENVIRONMENT</span><h4>Send without live CRM contacts</h4></div><small id="bulkSmsTestMeta">Enter test recipients</small></div>
@@ -919,7 +941,7 @@
 This is a test message from AGNT Bulk SMS.
 
 Thanks,
-Andrew Tour | McGrath</textarea></label>
+{{AgentName}} | McGrath</textarea></label>
                 <div class="campaign-delay"><label>DELAY BETWEEN MESSAGES<select id="bulkSmsTestDelay"><option value="0">No delay</option><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label></div>
                 <div id="bulkSmsTestWarnings" class="campaign-warnings"></div>
                 <div id="bulkSmsTestPreview" class="campaign-preview"><div class="empty">Add test recipients to preview the payload.</div></div>
@@ -931,7 +953,7 @@ Andrew Tour | McGrath</textarea></label>
             </section>
 
             <section id="broadcastStepSuccess" class="broadcast-step-page hidden" data-broadcast-step="4">
-              <div class="broadcast-success-mark" aria-hidden="true">✓</div>
+              <div class="broadcast-success-mark" aria-hidden="true"><svg class="completion-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6" pathLength="1"/></svg></div>
               <header class="broadcast-step-heading broadcast-success-heading">
                 <span>SHORTCUT LAUNCHED</span>
                 <h3>Opened in AGNT Bulk SMS</h3>
@@ -1001,13 +1023,14 @@ Andrew Tour | McGrath</textarea></label>
 
 
 
-    <section id="teamView" class="view"><div id="teamWorkspace"></div></section>
+    <section id="listingsView" class="view" aria-label="AGNT operating system"></section>
+
     <section id="settingsView" class="view">
       <button class="workspace-back" type="button" data-workspace-route="profile-back">‹ Back</button>
       <div class="settings glass">
         <div class="profile-hero">
           <div id="profileAvatar" class="profile-avatar" aria-hidden="true">A</div>
-          <div class="profile-hero-copy"><h2>Your Profile</h2><div id="accountEmail" class="account-email"></div><span id="profileSyncState">Live accountability profile</span></div>
+          <div class="profile-hero-copy"><h2>Your Profile</h2><div id="accountEmail" class="account-email"></div><span id="profileSyncState" class="hidden"></span></div>
         </div>
         <div class="profile-kpis" aria-label="Profile performance summary">
           <article><span>Today</span><strong id="profileTodayScore">0%</strong></article>
@@ -1036,6 +1059,7 @@ Andrew Tour | McGrath</textarea></label>
             <div class="marketpulse-automation-route"><span>FORWARD MARKETPULSE TO</span><strong id="marketPulseAutomationDestination">agnt.marketpulse@gmail.com</strong><small>Daily check around 6:00 am Sydney time. Forward from the same email used to sign in to AGNT.</small></div>
           </div>
         </fieldset>
+        <label>Mobile for SMS signature<input id="agentMobile" type="tel" maxlength="50" placeholder="Your mobile number"></label>
         <label>Agent name<input id="agentName" type="text" maxlength="40" placeholder="Your name"></label>
         <label>Calls target<input id="callsTarget" type="number" min="1"></label>
         <label>Connects target<input id="connectsTarget" type="number" min="1"></label>
@@ -1077,13 +1101,37 @@ Andrew Tour | McGrath</textarea></label>
             </label>
           </div>
         </fieldset>
+        <fieldset id="phoneNotificationSettings" hidden>
+          <legend>iPhone Notifications</legend>
+          <div id="nativeReminderOptions" hidden>
+            <label><input type="checkbox" id="agntLocalReminders"> Appointment, follow-up and task reminders</label>
+            <p>Appointments 30 minutes before, follow-ups at 9 am on their due date, tasks at their scheduled time.</p>
+            <label><input type="checkbox" id="agntReminderDetails"> Show client names and appointment addresses in notifications</label>
+            <button id="agntTestReminder" class="secondary" type="button" hidden>Send test reminder</button>
+            <p id="agntReminderTestStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div id="agntPushOptions" hidden>
+            <label><input type="checkbox" id="agntNotifyMarket" checked> MarketPulse updates</label>
+            <label><input type="checkbox" id="agntNotifyTeam" checked> Team bookings</label>
+            <label><input type="checkbox" id="agntNotifyHourly" checked> Hourly Calls, Connects and Data pace</label>
+            <label><input type="checkbox" id="agntNotifyCompetition" checked> Leaderboard moves and daily targets</label>
+            <button id="agntSavePush" class="secondary" type="button">Enable or update alerts</button>
+            <button id="agntDisablePush" class="secondary" type="button">Turn off alerts</button>
+          </div>
+          <p id="agntNotifyStatus" role="status" aria-live="polite"></p>
+        </fieldset>
+        <section id="associateTeamControls" class="associate-team-controls" hidden></section>
         <button id="saveSettings" class="primary">Save settings</button>
         <button id="exportData" class="secondary">Export backup</button>
+        <button id="restoreMarketOverview" class="secondary" type="button">Restore Market Overview</button>
+        <p id="marketRecoveryStatus" role="status" aria-live="polite"></p>
+        <p id="syncHealthSummary" role="status" aria-live="polite"></p>
+        <button id="checkCloudSync" class="secondary" type="button">Check cloud sync</button>
         <button id="exportDiagnostics" class="secondary" type="button">Download app diagnostics</button>
         <label class="file-btn secondary">Import backup<input id="importData" type="file" accept="application/json"></label>
         <button id="signOut" class="danger">Sign out</button>
         <p id="modeNote"></p>
-        <small class="release-version">AGNT v1.48.3</small>
+        <small class="release-version">AGNT OS v2.0.0 · Staging</small>
       </div>
     </section>
   </main>
@@ -1092,9 +1140,9 @@ Andrew Tour | McGrath</textarea></label>
     <button class="active" type="button" data-view="todayView" data-workspace-area="today" aria-current="page"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M4 9h16m-11 6 2 2 5-5"/></svg></b><span>Today</span></button>
     <button type="button" data-view="prospectingView" data-workspace-area="people"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 4.5a3.5 3.5 0 0 1 0 7M18 15a5 5 0 0 1 3 5"/></svg></b><span>People</span></button>
     <button type="button" data-view="prospectingView" data-workspace-area="market"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 18.5 9 12l4 3.5L20.5 5M14.5 5h6v6"/></svg></b><span>Market</span></button>
+    <button type="button" data-view="listingsView" data-workspace-area="listings"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg></b><span>Listings</span></button>
     <button type="button" data-view="insightsView" data-workspace-area="performance"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5M12 16V4M18 16V8"/></svg></b><span>Performance</span></button>
-  <button type="button" data-view="teamView" data-workspace-area="team"><b class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-7a5 5 0 0 1 6 5v2"/></svg></b><span>Team</span></button>
-</nav>
+  </nav>
 </div>
 
 <div id="calendarModal" class="modal">
@@ -1104,7 +1152,7 @@ Andrew Tour | McGrath</textarea></label>
     <div id="calendarGrid" class="calendar-grid"></div>
   </div>
 </div>
-<div id="taskComposerModal" class="task-composer-modal hidden" aria-hidden="true">
+<div id="taskComposerModal" data-motion-sheet class="task-composer-modal hidden" aria-hidden="true">
   <section class="task-composer-card glass" role="dialog" aria-modal="true" aria-labelledby="taskComposerTitle">
     <div class="task-composer-head"><div><span>NEW TASK</span><h2 id="taskComposerTitle">Add a task</h2></div><button id="closeTaskComposer" type="button" aria-label="Close task">×</button></div>
     <form id="taskForm">
@@ -1117,11 +1165,12 @@ Andrew Tour | McGrath</textarea></label>
     </form>
   </section>
 </div>
-<div id="appointmentAssignmentModal" class="appointment-assignment-modal hidden" aria-hidden="true">
+<div id="appointmentAssignmentModal" data-motion-sheet class="appointment-assignment-modal hidden" aria-hidden="true">
   <section class="appointment-assignment-card glass" role="dialog" aria-modal="true" aria-labelledby="appointmentAssignmentTitle">
     <span class="appointment-assignment-kicker">ASSIGN APPOINTMENT</span>
     <h2 id="appointmentAssignmentTitle">Who is this appointment for?</h2>
     <p>The person booking it keeps the appointment stat.</p>
+    <p id="siriAssignmentHint" role="status" hidden></p>
     <label>Assigned to<select id="appointmentAssignmentSelect"><option value="">Me</option></select></label>
     <div class="appointment-assignment-actions"><button id="cancelAppointmentAssignment" class="secondary" type="button">Cancel</button><button id="confirmAppointmentAssignment" class="primary" type="button">Confirm booking</button></div>
   </section>
@@ -1135,7 +1184,7 @@ Andrew Tour | McGrath</textarea></label>
   </section>
 </div>
 
-<div id="sellerPriorityDeferralModal" class="modal action-sheet-modal seller-priority-deferral-modal" aria-hidden="true">
+<div id="sellerPriorityDeferralModal" data-motion-sheet class="modal action-sheet-modal seller-priority-deferral-modal" aria-hidden="true">
   <section class="action-sheet glass seller-priority-deferral-sheet" role="dialog" aria-modal="true" aria-labelledby="sellerPriorityDeferralTitle">
     <div class="action-sheet-handle"></div>
     <div class="action-sheet-head"><div><small>SELLER PRIORITY</small><h2 id="sellerPriorityDeferralTitle">Move to the next action?</h2></div><button id="closeSellerPriorityDeferral" type="button" class="action-sheet-close" aria-label="Close">×</button></div>
@@ -1151,7 +1200,7 @@ Andrew Tour | McGrath</textarea></label>
   </section>
 </div>
 
-<div id="followUpModal" class="modal action-sheet-modal" aria-hidden="true">
+<div id="followUpModal" data-motion-sheet class="modal action-sheet-modal" aria-hidden="true">
   <div class="action-sheet glass" role="dialog" aria-modal="true" aria-labelledby="followUpModalTitle">
     <div class="action-sheet-handle"></div>
     <div class="action-sheet-head">
@@ -1164,7 +1213,7 @@ Andrew Tour | McGrath</textarea></label>
   </div>
 </div>
 
-<div id="outcomeModal" class="modal action-sheet-modal" aria-hidden="true">
+<div id="outcomeModal" data-motion-sheet class="modal action-sheet-modal" aria-hidden="true">
   <div class="action-sheet glass outcome-sheet" role="dialog" aria-modal="true" aria-labelledby="outcomeModalTitle">
     <div class="action-sheet-handle"></div>
     <div class="action-sheet-head">
@@ -1188,7 +1237,7 @@ Andrew Tour | McGrath</textarea></label>
 </div>
 
 
-<div id="manualDiallerModal" class="modal manual-dialler-modal" aria-hidden="true">
+<div id="manualDiallerModal" data-motion-sheet class="modal manual-dialler-modal" aria-hidden="true">
   <section class="manual-dialler glass" role="dialog" aria-modal="true" aria-labelledby="manualDiallerTitle">
     <div class="manual-dialler-head"><button id="closeManualDialler" type="button" aria-label="Close keypad">×</button><div><small>QUICK CALL</small><h2 id="manualDiallerTitle">Call a number</h2></div><button id="manualDiallerHistoryToggle" type="button" aria-label="Call history">History</button></div>
     <div id="manualDiallerContact" class="manual-dialler-contact" aria-live="polite" aria-atomic="true" hidden></div>
@@ -1214,7 +1263,7 @@ Andrew Tour | McGrath</textarea></label>
   </section>
 </div>
 
-<div id="manualCallOutcomeModal" class="modal action-sheet-modal manual-call-outcome-modal" aria-hidden="true">
+<div id="manualCallOutcomeModal" data-motion-sheet class="modal action-sheet-modal manual-call-outcome-modal" aria-hidden="true">
   <section class="action-sheet glass manual-call-outcome-sheet" role="dialog" aria-modal="true" aria-labelledby="manualCallOutcomeTitle">
     <div class="action-sheet-handle"></div>
     <div class="action-sheet-head"><div><small>CALL OUTCOME</small><h2 id="manualCallOutcomeTitle">How did the call go?</h2><p id="manualCallOutcomeNumber"></p></div><button id="closeManualCallOutcome" type="button" class="action-sheet-close" aria-label="Close">×</button></div>
@@ -1226,6 +1275,11 @@ Andrew Tour | McGrath</textarea></label>
       <button type="button" data-manual-call-outcome="Wrong / disconnected"><span>Wrong / disconnected</span></button>
       <button type="button" class="manual-call-cancelled" data-manual-call-outcome="Cancelled"><span>Cancelled / did not call</span></button>
     </div>
+    <form id="buyerCallLogForm" class="buyer-call-log-form hidden">
+      <label>Outcome<select name="outcome" required><option value="" disabled selected>Select outcome</option><option>Connected</option><option>Left voicemail</option><option>No answer</option><option>Wrong / disconnected</option><option value="Cancelled">Cancelled / did not call</option></select></label>
+      <label>Conversation note<textarea name="note" rows="5" maxlength="2000" placeholder="What changed? What matters next?"></textarea></label>
+      <button type="submit" class="primary">Save &amp; Finish</button>
+    </form>
     <div id="manualCallPostActions" class="manual-call-post-actions hidden">
       <div class="manual-call-result"><span id="manualCallResultIcon">✓</span><div><strong id="manualCallResultTitle">Call logged</strong><small id="manualCallResultMeta"></small></div></div>
       <button id="manualCallSaveContact" type="button" class="secondary">Save as a contact</button>
@@ -1240,7 +1294,7 @@ Andrew Tour | McGrath</textarea></label>
 
 
 
-<script src="runtime.js?v=1.48.3-staging-sales-1"></script>
-<script type="module" src="app.js?v=1.48.3-staging-sales-1"></script>
+<script src="runtime.js?v=2.0.0-os-staging"></script>
+<script type="module" src="app.js?v=2.0.0-os-staging"></script>
 </body>
 </html>

@@ -1,0 +1,41 @@
+      // AGNT OS: explicitly shared campaign records. Personal contacts remain private.
+      match /listings/{listingId} {
+        function validListing() {
+          let d = request.resource.data;
+          return d.keys().hasAll(['id','schemaVersion','revision','lastOperationId','createdBy','createdDate',
+              'updatedBy','updatedAt','address','vendorName','leadUid','associateUid','stage',
+              'tasks','buyers','links','history','splits','feeType','feeRate','fixedFee','estimate','salePrice'])
+            && d.id == listingId && d.schemaVersion == 1
+            && d.revision is int && d.revision > 0
+            && d.lastOperationId is string && d.lastOperationId.size() <= 80
+            && d.updatedBy == request.auth.uid && d.updatedAt is number
+            && d.address is string && d.address.size() > 0 && d.address.size() <= 240
+            && d.vendorName is string && d.vendorName.size() > 0 && d.vendorName.size() <= 160
+            && d.stage in ['Pitched','Pending','Listed','Live','Under Offer','Sold','Settled','Lost','Withdrawn']
+            && d.leadUid is string
+            && exists(/databases/$(database)/documents/teams/$(teamId)/members/$(d.leadUid))
+            && d.associateUid is string
+            && (d.associateUid == '' || exists(/databases/$(database)/documents/teams/$(teamId)/members/$(d.associateUid)))
+            && d.tasks is list && d.tasks.size() <= 150
+            && d.buyers is list && d.buyers.size() <= 100
+            && d.links is list && d.links.size() <= 30
+            && d.history is list && d.history.size() <= 500
+            && d.splits is list && d.splits.size() > 0 && d.splits.size() <= 30
+            && d.feeType in ['fixed','percent']
+            && d.feeRate is number && d.feeRate >= 0 && d.feeRate <= 100
+            && d.fixedFee is number && d.fixedFee >= 0
+            && d.estimate is number && d.estimate >= 0
+            && d.salePrice is number && d.salePrice >= 0;
+        }
+        allow read: if isTeamMember(teamId);
+        allow create: if isTeamMember(teamId) && validListing()
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.revision == 1;
+        allow update: if isTeamMember(teamId) && validListing()
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdDate == resource.data.createdDate
+          && request.resource.data.revision == resource.data.revision + 1;
+        // Preserve the campaign trail. Lost/Withdrawn close a workspace without deleting it.
+        allow delete: if false;
+      }
+

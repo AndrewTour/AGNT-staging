@@ -1,6 +1,6 @@
 {
-  "name": "AGNT",
-  "short_name": "AGNT",
+  "name": "AGNT OS Staging",
+  "short_name": "AGNT Stage",
   "description": "Private daily accountability tracker for real estate agents with live sync.",
   "start_url": "./",
   "scope": "./",
