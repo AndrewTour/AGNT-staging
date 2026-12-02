@@ -1,0 +1,111 @@
+AGNT v2.1.0 — Campaigns refinement (STAGING)
+
+BASELINE
+The exact, complete AGNT OS v2.0.1 staging repair ZIP chosen in this conversation.
+No v1.48.3 app.js or files from that separate campaign implementation are included.
+The name shown to users is now Campaigns. Internal module filenames, identifiers,
+Firestore paths, cached IDs and storage keys retain their existing names for
+compatibility. Existing OS listing records open without migration.
+
+WHAT CHANGED
+- Campaigns replaces Listings in bottom navigation. AGNT remains the app brand.
+  The workspace is no longer labelled AGNT OS. Staging remains clearly identified.
+- Quieter chrome, flatter priority-first records, compact team identities and
+  purposeful orange accents. Four full-width campaign tabs fit on small screens:
+  Plan, People, Figures, History. Root Campaigns/Chase/GCI tabs are hidden inside a
+  campaign, so two levels of tabs do not compete. Back respects the entry view.
+- Plan brings actions, dates, the vendor brief and document links together. Open
+  actions lead; completed actions collapse. Check controls have 44px tap targets.
+- Move to the next stage through a short progression editor. Relevant date/price
+  fields appear for the selected stage. Required sold/settled fields use the same
+  validation as the existing financial workflow. Stage checklists remain idempotent.
+- The full campaign form keeps dates, commission and allocation behind accessible
+  disclosures. All fields remain editable. A new campaign's untouched 100% default
+  allocation follows a change of lead agent; explicit allocations and existing
+  campaign allocations are never changed automatically.
+- People combines the vendor and campaign buyers, offers, feedback, calling,
+  contact history, follow-up and BAP booking. Linked contact history uses AGNT's
+  existing workflow return stack, including after editing the contact.
+- Suggested buyers are read locally from the signed-in agent's existing database.
+  Both an explicit suburb preference and a recorded budget containing the expected
+  price are required. Archived/purchased buyers, Do Not Contact records and already
+  linked buyers are excluded. The displayed reasons are suburb/budget only; the
+  agent still checks property suitability. No external service, AI, suburb inference
+  or automatic outreach is used. Missing suburb/price/budget produces no suggestion.
+- Suggestions stay private until the agent presses Add. Adding shares only the
+  campaign buyer's name/phone and canonical contact link, as in the existing manual
+  buyer-entry flow. It does not share the private budget, criteria or contact history.
+- Set follow-up creates an editable campaign action linked to that campaign buyer.
+  View follow-up reopens the existing outstanding action rather than duplicating it.
+  These actions use the existing Today/Schedule/Chase records and completion flow.
+- Buyer Book prefills the existing appointment form, selects BAP and retains its
+  canonical contact link when owned by the signed-in agent. Back/save use the
+  existing appointment workflow return. Vendor bookings remain supported.
+- Chase groups overdue, today and upcoming actions. Personal contact/appointment
+  follow-ups continue to read from their original private records.
+- Settled campaigns retain their outstanding handover/review actions in Today and
+  Chase until completion. Settled campaigns remain outside Active campaign browsing.
+  Lost/Withdrawn actions remain excluded. This fixes a gap where the previous
+  settlement checklist was created and immediately hidden from Chase.
+- Figures removes repeated explanations from the main view, shows missing fees
+  clearly and keeps commission allocations easy to read. GCI arithmetic, reporting
+  buckets and period boundaries are unchanged. Calculation detail remains available.
+- Save returns to the top of the campaign; returning to a list restores its scroll
+  position. Same-account cold workspace restoration also retains the saved scroll.
+  Active forms retain their existing live-update and offline draft protections.
+
+PROTECTED SYSTEMS
+Firebase configuration, project identity, authentication, Firestore rules/paths,
+UID/team separation, existing core prospecting storage/sync, metrics, MarketPulse,
+Siri, PWA start URL/scope/icons, legacy appointments and associate profiles remain
+unchanged. No backend, AI dependency, schema migration or build step is added.
+New buyer-action links are optional fields inside existing listing task entries.
+The campaign transaction revision checks, local-first outbox and conflict review
+remain in place. Existing actions and activity are not deleted or trimmed.
+
+FIREBASE / STAGING
+No new Firebase Console, rules or index changes are required for v2.1.0. The existing
+team-listing permission block from v2.0 is still required if never published.
+The connection remains daily-accountability-be0ac, exactly as in the original OS
+staging package. Use a test account/team: this is NOT a separate database. The
+staging app-shell cache remains isolated from production and other staging scopes.
+
+UPLOAD
+Upload ALL files in this complete replacement ZIP to the staging repository in one
+batch, keeping icons/ and android/ intact. Replace app.js, index.html, runtime.js,
+service-worker.js and all operating-system modules/styles together. Do not combine
+these with the v1.48.3 app.js. Wait for Pages deployment, close staging Safari/PWA
+windows and reopen. Profile shows AGNT v2.1.0 · Staging. No data clearing/reinstall.
+No GitHub deployment or Firebase rule publication has been performed by this release.
+
+CHANGED FILES (relative to the v2.0.1 package)
+app.js — contact workflow returns, buyer BAP handoff, consent exclusions, campaign
+chrome/date handling, version marker and contextual contact-entry label.
+operating-system.js — refined views/forms, stage progression, suggestions and linked
+buyer actions, list/scroll continuity, accessible disclosures and context handling.
+operating-system-data.js — pure matching/next-stage/date helpers; settlement actions.
+operating-system.css — scoped Campaigns presentation only; other screens unchanged.
+index.html — Campaigns navigation/labels and versioned app-shell assets.
+runtime.js — release version marker only.
+service-worker.js — matching release/integrity version markers; cache policy retained.
+manifest.json — staging display name only; start URL/scope/icons unchanged.
+operating-system-checks.mjs — matching/exclusion/link support and release checks.
+STAGING-START-HERE.txt — setup instructions for this release.
+Added: RELEASE-v2.1.0-CAMPAIGNS.txt. Earlier release notes remain in the package.
+
+VALIDATION
+- All root runtime JS syntax checks and complete local asset/module closure.
+- Expanded dependency-free tests: matching/exclusions/deduplication, stage/date
+  helpers, post-settlement action continuity plus all prior financial/revision tests.
+- Real service-worker install/navigation tests, missing/mismatched asset rejection
+  and production/other-scope cache preservation.
+- Full app Chromium tests with MOCKED Firebase: creation, delegation, Today
+  completion, quick progression, matched buyer privacy/Add, buyer-action linkage
+  without duplicates, buyer BAP prefill/return, contact history return, buyer offers,
+  GCI allocations, offline cold reload/reconnect, concurrent draft preservation,
+  account/team isolation, full-device-storage errors and denied-read handling.
+- Light/dark campaign view checks and 320/375/390/430px viewports, including forms.
+- ZIP integrity; every included runtime file/version and protected-file comparison.
+Not performed: live Firebase writes/rules, emulator testing, physical iPhone/Safari
+or native Swift-shell testing, deployment. Inherited legacy regression harness
+failures remain documented in the previous release; they are not claimed as passing.

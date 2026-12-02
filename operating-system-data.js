@@ -43,7 +43,7 @@ export function transition(l,stage,today,actor,makeId=newId){
 }
 export function appendHistory(l,actor,message,makeId=newId){if(l.history.length>=500)throw Error('Workspace history is full. Export the record before continuing.');return {...l,history:[...l.history,{id:makeId(),at:Date.now(),actor,message:text(message,2000)}]}}
 export function actionQueue(listings,{uid='',mine=true,date='',includeClosed=false}={}){
-  return listings.filter(l=>includeClosed||!CLOSED.has(l.stage)).flatMap(l=>l.tasks.filter(t=>t.status!=='done'&&(!mine||t.assignedToUid===uid)&&(!date||t.dueDate<=date)).map(task=>({listing:l,task}))).sort((a,b)=>a.task.dueDate.localeCompare(b.task.dueDate)||a.listing.address.localeCompare(b.listing.address));
+  return listings.filter(l=>includeClosed||!['Lost','Withdrawn'].includes(l.stage)).flatMap(l=>l.tasks.filter(t=>t.status!=='done'&&(!mine||t.assignedToUid===uid)&&(!date||t.dueDate<=date)).map(task=>({listing:l,task}))).sort((a,b)=>a.task.dueDate.localeCompare(b.task.dueDate)||a.listing.address.localeCompare(b.listing.address));
 }
 export function listingGci(l){const price=['Sold','Settled'].includes(l.stage)?l.salePrice:l.estimate;return money((l.feeType==='fixed'?l.fixedFee:price*l.feeRate/100)/1.1)}
 export function gciBucket(l){return ['Lost','Withdrawn'].includes(l.stage)?'excluded':l.stage==='Settled'?'settled':l.stage==='Sold'?'exchanged':l.stage==='Under Offer'?'conditional':'forecast'}
@@ -58,3 +58,42 @@ export function prepareOperation(base,next,{scope,uid,today,makeId=newId}){
 }
 export function mergeVisible(records,outbox){const map=new Map(records.map(l=>[l.id,l]));for(const op of outbox)map.set(op.listingId,op.record);return [...map.values()]}
 export function assertRevision(actual,expected){if(actual!==expected){const error=Error('This workspace changed on another device. Review the latest version before saving.');error.code='os/conflict';throw error}}
+
+// Local suggestions use explicit location and budget criteria only. No contact is shared automatically.
+export function suggestedCampaignBuyers(listing,contacts,{uid='',excludedIds=new Set()}={}){
+  const suburb=text(listing.suburb,100).toLocaleLowerCase('en-AU'),price=Number(listing.estimate)||0;
+  if(!suburb||!price||CLOSED.has(listing.stage)||listing.stage==='Sold')return [];
+  const linked=new Set((listing.buyers||[]).filter(b=>b.contactOwnerUid===uid).map(b=>b.contactId));
+  return contacts.filter(p=>p&&p.id&&!p.archived&&!p.buyerProfileArchived&&p.buyerStage!=='Purchased'&&(p.buyerProfileActive||p.recordType==='buyer')&&!linked.has(p.id)&&!excludedIds.has(p.id)).flatMap(p=>{
+    const suburbs=Array.isArray(p.buyerSuburbs)?p.buyerSuburbs:[],min=Number(p.buyerBudgetMin)||0,max=Number(p.buyerBudgetMax)||0;
+    if(!suburbs.some(s=>text(s,100).toLocaleLowerCase('en-AU')===suburb)||!max||price>max||price<min)return [];
+    return [{contact:p,reasons:[listing.suburb,'Within recorded budget'],rank:p.temperature==='Hot'?0:p.temperature==='Warm'?1:2}];
+  }).sort((a,b)=>a.rank-b.rank||text(a.contact.name).localeCompare(text(b.contact.name),'en-AU'));
+}
+export function nextCampaignStage(stage){const stages=STAGES.slice(0,7),index=stages.indexOf(stage);return index>=0&&index<stages.length-1?stages[index+1]:''}
+export function campaignNextDate(listing,today){
+  return [['Launch',listing.launchDate],['Auction',listing.auctionDate],['Exchange',listing.exchangeDate],['Settlement',listing.settlementDate]].filter(([,date])=>validDate(date)&&date>=today).sort((a,b)=>a[1].localeCompare(b[1]))[0]||null;
+}
+
+// Use only information explicitly recorded on this campaign.
+export function buyerCallBrief(listing){
+  const nextTask = new Map();
+  for(const task of listing.tasks){
+    if(!task.relatedBuyerId || task.status==='done') continue;
+    const prior = nextTask.get(task.relatedBuyerId);
+    if(!prior || task.dueDate < prior.dueDate) nextTask.set(task.relatedBuyerId, task);
+  }
+  const rows = listing.buyers.map(buyer=>{
+    const active = !['Not proceeding','Successful buyer'].includes(buyer.status);
+    const amount = Number(buyer.offer);
+    const offer = Number.isFinite(amount) && amount>0 ? amount : 0;
+    const engaged = !!offer || ['Contract requested','Offer received','Negotiating'].includes(buyer.status);
+    return {buyer,active,offer,engaged,followup:nextTask.get(buyer.id)};
+  });
+  rows.sort((a,b)=>Number(b.active)-Number(a.active) || Number(b.engaged)-Number(a.engaged)
+    || b.offer-a.offer || (a.followup?.dueDate||'9999').localeCompare(b.followup?.dueDate||'9999')
+    || a.buyer.name.localeCompare(b.buyer.name));
+  const active = rows.filter(row=>row.active);
+  return {rows, activeCount:active.length, highestOffer:Math.max(0,...active.map(row=>row.offer)),
+    missingFollowups:active.filter(row=>row.engaged && !row.followup)};
+}

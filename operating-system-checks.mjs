@@ -43,8 +43,8 @@ async function installWorker({missing='',corrupt=''}={}){
  const environment={URL,Response,Promise,AbortController,setTimeout,clearTimeout,fetch,caches,console,self:{location:{href:'https://agnt.test/agnt/service-worker.js',origin:'https://agnt.test'},addEventListener:(name,callback)=>handlers[name]=callback}};
  vm.runInNewContext(workerSource,environment);let installation;handlers.install({waitUntil:promise=>installation=promise});await installation;return {data,handlers};
 }
-const worker=await installWorker();assert.equal(worker.data.get('agnt-staging:/agnt/:v2.0.1-os-staging').size,24);assert.equal(worker.data.get('agnt-sdk-11.10.0').size,3);
-let navigation;worker.handlers.fetch({request:{method:'GET',url:'https://agnt.test/agnt/',mode:'navigate'},respondWith:promise=>navigation=promise});assert((await(await navigation).text()).includes('app.js?v=2.0.1-os-staging'));
+const worker=await installWorker();assert.equal(worker.data.get('agnt-staging:/agnt/:v2.2.0-campaigns-staging').size,24);assert.equal(worker.data.get('agnt-sdk-11.10.0').size,3);
+let navigation;worker.handlers.fetch({request:{method:'GET',url:'https://agnt.test/agnt/',mode:'navigate'},respondWith:promise=>navigation=promise});assert((await(await navigation).text()).includes('app.js?v=2.2.0-campaigns-staging'));
 await assert.rejects(installWorker({missing:'icons/icon-192.png'}),/Asset request failed/);
 await assert.rejects(installWorker({corrupt:'runtime.js'}),/Runtime script mismatch/);
 console.log('PASS: actual service-worker complete app-shell installation, SDK cache, offline navigation and rejection of missing/mismatched release assets.');
@@ -58,3 +58,34 @@ assert(worker.data.has('agnt-staging:/another-staging/:vprevious'));
 assert(!worker.data.has('agnt-staging:/agnt/:vprevious'));
 assert(worker.data.has('agnt-sdk-11.10.0'));
 console.log('PASS: staging activation preserves production, other staging scopes and shared SDK caches.');
+
+const {suggestedCampaignBuyers,nextCampaignStage,campaignNextDate}=await import('./operating-system-data.js');
+const buyer={id:'buyer',name:'Eligible buyer',buyerProfileActive:true,buyerStage:'Looking',buyerSuburbs:['Toongabbie'],buyerBudgetMin:1000000,buyerBudgetMax:1400000,temperature:'Hot'};
+const marketListing={...base,suburb:'Toongabbie'};
+assert.equal(suggestedCampaignBuyers(marketListing,[buyer],{uid:'a'}).length,1);
+for(const changed of [{buyerBudgetMax:1000000},{buyerSuburbs:['Parramatta']},{archived:true},{buyerStage:'Purchased'},{buyerProfileArchived:true}])assert.equal(suggestedCampaignBuyers(marketListing,[{...buyer,...changed}],{uid:'a'}).length,0);
+assert.equal(suggestedCampaignBuyers({...marketListing,estimate:0},[buyer],{uid:'a'}).length,0);
+assert.equal(suggestedCampaignBuyers(marketListing,[buyer],{uid:'a',excludedIds:new Set(['buyer'])}).length,0);
+assert.equal(suggestedCampaignBuyers({...marketListing,buyers:[{contactId:'buyer',contactOwnerUid:'a'}]},[buyer],{uid:'a'}).length,0);
+assert.equal(nextCampaignStage('Pitched'),'Pending');assert.equal(nextCampaignStage('Settled'),'');
+assert.deepEqual(campaignNextDate({...base,launchDate:'2026-12-05',auctionDate:'2026-12-20'},today),['Launch','2026-12-05']);
+assert.equal(actionQueue([{...withAssociate,stage:'Settled'}],{mine:false}).length,withAssociate.tasks.length);
+assert.equal(actionQueue([{...withAssociate,stage:'Withdrawn'}],{mine:false}).length,0);
+console.log('PASS: explicit buyer matching/exclusions/deduplication, next-stage/dates and post-settlement action continuity.');
+
+const {buyerCallBrief}=await import('./operating-system-data.js');
+const briefListing={buyers:[
+  {id:'withdrawn',name:'Former buyer',status:'Not proceeding',offer:1900000},
+  {id:'contract',name:'Contract buyer',status:'Contract requested'},
+  {id:'offer',name:'Offer buyer',status:'Negotiating',offer:1700000}],
+  tasks:[{relatedBuyerId:'contract',dueDate:'2026-12-06',status:'open'},
+    {relatedBuyerId:'contract',dueDate:'2026-12-03',status:'open'},
+    {relatedBuyerId:'offer',dueDate:'2026-12-01',status:'done'}]};
+const brief=buyerCallBrief(briefListing);
+assert.equal(brief.activeCount,2);
+assert.equal(brief.highestOffer,1700000);
+assert.deepEqual(brief.rows.map(row=>row.buyer.id),['offer','contract','withdrawn']);
+assert.deepEqual(brief.missingFollowups.map(row=>row.buyer.id),['offer']);
+assert.equal(brief.rows[1].followup.dueDate,'2026-12-03');
+assert.equal(buyerCallBrief({buyers:[],tasks:[]}).highestOffer,0);
+console.log('PASS: vendor call brief, buyer priority and outstanding follow-ups.');

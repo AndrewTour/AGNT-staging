@@ -1,0 +1,6 @@
+Campaigns v2.2.0 | Staging
+Open Plan on a Listed, Live or Under Offer campaign for the vendor call brief.
+The highest recorded amount is drawn from active buyer records. Confirm currency and terms before quoting it. A buyer marked Not proceeding or Successful buyer is excluded from the active figures.
+People lists active offer and contract conversations first. An engaged buyer without an outstanding linked action is flagged. Tap the follow-up count in Plan to reach the first flagged buyer.
+Firebase configuration, rules, storage paths and data format match v2.1.0.
+Changed: app.js, index.html, runtime.js, service-worker.js, operating-system.js, operating-system-data.js, operating-system.css, operating-system-checks.mjs, STAGING-START-HERE.txt and this release note.
