@@ -43,8 +43,8 @@ async function installWorker({missing='',corrupt=''}={}){
  const environment={URL,Response,Promise,AbortController,setTimeout,clearTimeout,fetch,caches,console,self:{location:{href:'https://agnt.test/agnt/service-worker.js',origin:'https://agnt.test'},addEventListener:(name,callback)=>handlers[name]=callback}};
  vm.runInNewContext(workerSource,environment);let installation;handlers.install({waitUntil:promise=>installation=promise});await installation;return {data,handlers};
 }
-const worker=await installWorker();assert.equal(worker.data.get('agnt-staging:/agnt/:v2.0.0-os-staging').size,24);assert.equal(worker.data.get('agnt-sdk-11.10.0').size,3);
-let navigation;worker.handlers.fetch({request:{method:'GET',url:'https://agnt.test/agnt/',mode:'navigate'},respondWith:promise=>navigation=promise});assert((await(await navigation).text()).includes('app.js?v=2.0.0-os-staging'));
+const worker=await installWorker();assert.equal(worker.data.get('agnt-staging:/agnt/:v2.0.1-os-staging').size,24);assert.equal(worker.data.get('agnt-sdk-11.10.0').size,3);
+let navigation;worker.handlers.fetch({request:{method:'GET',url:'https://agnt.test/agnt/',mode:'navigate'},respondWith:promise=>navigation=promise});assert((await(await navigation).text()).includes('app.js?v=2.0.1-os-staging'));
 await assert.rejects(installWorker({missing:'icons/icon-192.png'}),/Asset request failed/);
 await assert.rejects(installWorker({corrupt:'runtime.js'}),/Runtime script mismatch/);
 console.log('PASS: actual service-worker complete app-shell installation, SDK cache, offline navigation and rejection of missing/mismatched release assets.');

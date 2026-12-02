@@ -1,32 +1,3 @@
-AGNT OS v2.0.0 — STAGING PACKAGE
-
-1. Upload the complete extracted contents to your existing staging repository,
-   with index.html at the GitHub Pages root. Keep icons/ and android/ intact.
-   Do not upload these files over the production repository.
-2. Firebase Console > Firestore Database > Rules:
-   Recommended: paste the Firebase-Additive-Block.txt contents INSIDE your existing
-   match /teams/{teamId} block, alongside members, appointments and tasks. Keep
-   every other deployed rule unchanged. Then publish.
-   Firebase-Full-Rules.txt is a complete raw copy of the confirmed main rules plus
-   the new listing block. Replace the entire rules editor with it ONLY if your
-   deployed rules match the repository baseline. It may otherwise omit newer
-   deployed rules, including associate/profile permissions.
-3. Open the staging URL after GitHub Pages deployment and close/reopen it once
-   the new release downloads. Listings shows STAGING. No build step is required.
-4. This package uses your CURRENT Firebase project and CURRENT data paths.
-   It is a separate app build, not an isolated database. Use a test account/team.
-   Signing in as a real agent reads/writes that agent's existing records. A
-   staging repository does not make Firebase rule publication staging-only.
-5. A scope-specific staging service-worker cache preserves production app-shell
-   caches. Firebase auth, local data keys and shared SDK cache remain unchanged.
-   Staging on the same origin can share browser sessions/local data with the main
-   app. Use a separate browser profile for session separation if needed.
-6. Test listing creation, teammate visibility, assigned Today/Chase actions,
-   offline completion/reconnect, GCI splits and appointment/call return behaviour.
-
-No Firebase configuration, authentication, indexes or new backend services are
-required. Nothing has been deployed or published by preparing this package.
-See RELEASE-v2.0.0.md for the feature scope and original validation limitations.
-Staging-only changes: cache namespace and asset query markers; visible labels;
-updated release checks and these setup/rules text files. Runtime version remains
-2.0.0. No contact or campaign data migrations are included.
+Read RELEASE-v2.0.1-STARTUP-FIX.txt. Upload every file together, including app.js.
+No Firebase changes are needed for the startup repair. Existing OS listing
+permissions still apply. This staging copy uses the original OS Firebase project.

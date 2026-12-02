@@ -1,0 +1,48 @@
+AGNT OS v2.0.1 — Staging Startup Repair
+
+Source: the complete AGNT OS v2.0.0 staging package provided in this chat.
+Andrew explicitly selected this version over the newer v1.48.3 staging script.
+
+Confirmed cause:
+The staging repository at 402aef3 combines the OS v2.0.0 HTML/runtime/service
+worker with a v1.48.3 app.js. That script binds an event listener to #teamWorkspace,
+which the OS page does not contain. It throws a null addEventListener TypeError
+before sign-in. Reproduced with those exact deployed files and mocked Firebase.
+
+This package restores the complete matching OS application. Version markers are
+bumped to 2.0.1 / 2.0.1-os-staging so a new complete app-shell cache is installed.
+The UI, operations features, Firebase configuration, permissions and data paths
+remain those of the original OS v2.0.0 staging package. No data migration or
+Firebase Console change is required for this startup repair.
+
+UPLOAD:
+1. Extract this ZIP. Upload ALL its contents to the AGNT-staging repository,
+   preserving the icons/ and android/ folders. In particular, replace app.js,
+   index.html, runtime.js and service-worker.js together. This package contains
+   fewer than 100 files to make a single GitHub browser upload manageable.
+2. Wait for GitHub Pages deployment. Close all staging Safari/PWA windows, then
+   reopen staging. Profile must show AGNT OS v2.0.1 · Staging.
+3. Do not delete app data, reinstall AGNT or change Firestore rules to resolve
+   this startup error. Existing leftover documentation does not need deletion.
+
+Firebase remains the existing daily-accountability-be0ac project, exactly as in
+this chat's original OS package. Use a test account/team: staging writes are not
+isolated from real records. Do not upload this staging build over production.
+If you have not yet enabled shared OS listings, the previously supplied additive
+team-listing rule is still required; that is independent of this startup fix.
+
+Changed runtime files relative to the OS v2.0.0 staging package:
+app.js (version marker only); index.html (asset/version labels);
+runtime.js (version marker); service-worker.js (release and integrity markers).
+Updated operating-system-checks.mjs for the new release and added this note.
+The smaller ZIP omits old release history and unused root copies, but includes
+all runtime assets and dependencies. It does not remove files from your repo.
+
+Validation:
+- Reproduced the deployed mixed-release startup error.
+- Corrected full app reaches sign-in without startup errors with mocked Firebase.
+- Operations browser regression checks with mocked Firebase.
+- JS syntax, complete local module/asset closure, cache install/version checks,
+  staging cache isolation and ZIP integrity.
+Not performed: live account sign-in, live Firebase writes, physical-iPhone tests
+or deployment. No GitHub/Firebase changes have been published by this repair.
