@@ -90,6 +90,21 @@ service cloud.firestore {
       }
     }
 
+    // Agent requests are owner-controlled. Verification and routing are server-only.
+    match /emailImportRequests/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['requestId','email','code','enabled','state'])
+        && request.resource.data.requestId is string && request.resource.data.requestId.size() == 32
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.email.matches('^[a-z0-9._%+-]+@mcgrath[.]com[.]au$')
+        && request.resource.data.code is string && request.resource.data.code.matches('^([A-F0-9]{8})?$')
+        && request.resource.data.enabled is bool && request.resource.data.state == 'pending';
+    }
+    match /emailImportStatus/{userId} {
+      allow read: if isOwner(userId);
+    }
+
     // Stable publication path is deliberately preserved.
     // Team security: users may only read their own legacy row.
     // Team views read the isolated team leaderboard below instead.

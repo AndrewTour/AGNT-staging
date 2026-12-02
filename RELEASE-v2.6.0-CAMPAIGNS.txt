@@ -1,0 +1,6 @@
+Email import onboarding | v2.6.0
+Profile > Email imports now offers work-email verification and disconnect. A signed-in agent enters the work email receiving reports, receives a code and confirms it. The shared bridge derives the current team from the profile and checks membership within the import transaction. No per-agent script settings.
+Includes additive Firestore rules for owner-controlled registration requests and read-only owner status. Proofs, code hashes and routing registrations have server-only writes.
+Changed app.js, index.html, service-worker.js, runtime.js, operating-system-checks.mjs, firestore.rules and staging instructions. Added email-imports.js, additive rules, onboarding instructions and this release note.
+The new bridge includes OpenHome.gs and Registration.gs. Code.gs remains the existing MarketPulse implementation.
+Verification mail and live Firestore rules still require a live staging check. All local email sends in tests were mocked.

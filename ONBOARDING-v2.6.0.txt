@@ -1,0 +1,35 @@
+AGNT email imports | v2.6.0
+
+Each agent
+1. Update AGNT to v2.6.0 and sign in normally. Join the correct team in Profile if needed.
+2. Open Profile > Email imports. Enter the work address receiving open-home visitor reports. It can differ from the AGNT login address.
+3. Tap Send verification code. Within approximately five minutes, the shared bridge sends an eight-character code to the work inbox.
+4. Enter the latest code in AGNT and tap Verify work email. Within approximately five minutes, AGNT displays Work email verified. Codes expire in 15 minutes. Three code emails per hour and five incorrect code entries per challenge are supported.
+5. In Outlook create a Forward rule for the approved visitor-report sender and visitor-report subject, forwarding to agnt.marketpulse@gmail.com. Keep the inline original From, To and Subject lines.
+6. Forward one report manually. Within approximately five minutes, campaign visitors appear automatically. An unknown property appears in Campaigns > Imports to review for completion and vendor linking.
+7. Everyone may forward the same report. Team membership is checked for every import. Returning buyers keep dated visits under their campaign.
+
+Only step 5 is outside AGNT. Outlook may ask for administrator approval for external forwarding or Gmail may request confirmation for a forwarding rule; follow the actual prompts shown by your email service. A report sent to a team distribution address can use an administrator-approved recipient alias.
+
+Administrator setup, once for each environment
+1. Install the complete v2.6.0 staging PWA. Keep the bridge paused during installation.
+2. In the existing Firestore rules, add FIRESTORE-Email-Imports-Additive.txt inside the database document match. It uses the existing isOwner helper. The complete firestore.rules also includes the change. Preserve any newer deployed rules when merging. Publish the rules.
+3. In the existing MarketPulse Apps Script project, replace OpenHome.gs with the new version and add Registration.gs. Keep your installed Code.gs, appsscript.json, Gmail API service and FIREBASE_SERVICE_ACCOUNT_JSON.
+4. Keep OPEN_HOME_REPORT_SENDER set to the actual report sender. OPEN_HOME_FORWARDERS and OPEN_HOME_CREATE_MISSING are unused and may be removed. No UID or team ID list is required.
+5. If needed set OPEN_HOME_RECIPIENT_ALIASES to a JSON array of approved distribution email addresses, for example ["teamaddress@mcgrath.com.au"]. Otherwise leave this property absent.
+6. Run setupOpenHomeForwarding once and approve the inbox owner's permissions. It creates one five-minute trigger and Gmail labels. Registration now runs within that same job. No web-app deployment is needed. Running setup again does not duplicate the trigger.
+7. Ask the first agent to use the onboarding above. For immediate testing, run processOpenHomeForwards after requesting a code and again after submitting it. This function processes registration and eligible visitor forwards. previewOpenHomeForwards checks visitor forwards only and sends no verification emails.
+8. Review problematic originals under AGNT-OpenHome-Review. Once the issue is corrected, remove that label from the relevant message to retry. Previously rejected unregistered forwards need this once after registration.
+
+Environment
+The supplied staging PWA still uses daily-accountability-be0ac, the original Firebase connection. Its GitHub staging URL does not isolate data. Start with a test team. The shared bridge's existing service account and Code.gs determine the same Firebase project. For a separately configured Firebase staging project use a dedicated bridge project/inbox and update the app's displayed forwarding destination and bridge configuration together. Never run two environments against the same inbox label queue.
+
+Undo from the earlier installation
+Keep Code.gs and its existing MarketPulse trigger.
+Replace the old OpenHome.gs in place; do not add a second copy under a new name.
+Add Registration.gs.
+Remove OPEN_HOME_FORWARDERS (the manual address/UID/team JSON) and OPEN_HOME_CREATE_MISSING if present.
+Keep OPEN_HOME_REPORT_SENDER, FIREBASE_SERVICE_ACCOUNT_JSON, existing BRIDGE_* properties and the Gmail API service.
+Pause any separate Microsoft Graph/Python intake worker if it was ever enabled.
+Keep the existing AGNT-OpenHome-Processed labels and import receipts. Clearing them is unnecessary.
+Agents register their own email in the app. The bridge no longer accepts the old manual mapping. Every existing forwarding agent completes verification once.
